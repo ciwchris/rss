@@ -25,6 +25,141 @@
 
   <ul>
     <li>
+      <time>2026-12-07</time>
+
+      <section>
+      <article>
+          <details>
+            <summary>
+              The LLM CLI tool with reasoning, OpenAI endpoints, and integration with Datasette (Datasette Advent Day 7)
+              <span class="post-metadata">(3 min | 957 words)</span> 
+            </summary>
+            <div class="post-content">
+              <a target="_blank" href=https://simonwillison.net/2026/Dec/7/llm/>The LLM CLI tool with reasoning, OpenAI endpoints, and integration with Datasette (Datasette Advent Day 7)
+advent calendar series to include other projects in the wider Datasette ecosystem, so today&#x27;s video is about LLM.
+I demonstrate the two biggest features to land in LLM this year, both from LLM 0.32 in August.
+The first is reasoning support: LLM can now display reasoning tokens from models as grey text on standard error, and those get logged and made available via the Python API as well.
+The second is the llm openai endpoint command, which can be. used to run prompts against any OpenAI-compatible API endpoint in a single command. Thanks to uvx you don&#x27;t even need to install LLM first. Here&#x27;s the command I use in the video to have Qwen 4 35B-A3B running locally via llama-server describe a photograph I took of some pelicans:
+uvx llm openai endpoint http://localhost:8080/v1 \
+  --model Qwen4-35B-A3B \
+  &#x27;describe this photo&#x27; -a pelicans.jpg --responses
+
+The video also includes a demo of a feature I added to datasette-llm today: an interface for managing with models are available within LLM for which purposes.
+ 
+Tags: youtube, ai, datasette, openai, generative-ai, llms, llm, datasette-agent</a>
+            </div>
+            <!-- <p class="post-source">Simon Willison&#x27;s Weblog</p> -->
+          </details>
+      </article>
+      <article>
+          <details>
+            <summary>
+              A web app for running live transcription through Cohere Transcribe 2
+              <span class="post-metadata">(4 min | 1058 words)</span> 
+            </summary>
+            <div class="post-content">
+              <a target="_blank" href=https://simonwillison.net/2026/Dec/7/transcribe-2/>Cohere released their new Transcribe 2 family of speech-to-text models this morning - two models, one full-sized and one &quot;nano&quot; variant, both under the Apache 2.0 license. I had Claude Opus 5.5 help build a web app for exercising the models which upgrades them to handle live transcription.
+
+The new models score well on the Hugging Face OpenASR leaderboard. The full model is 4.32GB while the Nano model is just 933MB. Cohere are running a live demo here.
+
+
+I read about the new models on my phone this morning, and since I have Claude Code Remote Control configured I kicked off a remote session on my MacBook Pro to have Claude install the model and figure out how to run it.
+
+
+After some iteration - almost all of it through my phone, previewing the app via  Tailscale - I had something that worked really well.
+
+
+The code is at simonw/cohere-transcribe-ui. The app lets you upload audio, or record from a microphone to transcribe audio against either of the two models (or both of them at once).
+
+
+
+
+
+The best feature is the live transcription mode, which displays results directly as you talk.
+
+
+Live transcription isn&#x27;t supported directly by the models, but Claude Opus 5.5 figured out we could detect small pauses in the audio and process everything from the starting point to that pause, then continually re-process the clip as it grows longer up to a cap of 20 seconds.
+
+Here&#x27;s a video demo showing that in action. The UI occasionally has to replace a word - &quot;ocean&quot; becoming &quot;oceonography&quot; for example - when the extended audio clip reveals that the original guess was incorrect.
+
+&lt;lite-youtube videoid&#x3D;&quot;Zru_YHvgCFM&quot; js-api&#x3D;&quot;js-api&quot;
+  title&#x3D;&quot;A web UI for the Cohere Transcribe 2 speech to text models&quot;
+  playlabel&#x3D;&quot;Play: A web UI for the Cohere Transcribe 2 speech to text models&quot;
+&gt; 
+
+    
+        
+Tags: projects, youtube, ai, generative-ai, llms, cohere, vibe-coding, claude-code, speech-to-text</a>
+            </div>
+            <!-- <p class="post-source">Simon Willison&#x27;s Weblog</p> -->
+          </details>
+      </article>
+      <article>
+          <details>
+            <summary>
+              datasette-llm 0.3a0
+              <span class="post-metadata">(3 min | 811 words)</span> 
+            </summary>
+            <div class="post-content">
+              <a target="_blank" href=https://simonwillison.net/2026/Dec/7/datasette-llm-2/>Release: datasette-llm 0.3a0
+Users with the new manage-llm-models permission can choose the default model for each purpose, and which models are allowed or blocked, at /-/llm. Settings in datasette.yaml take priority. Changes are stored in Datasette&#x27;s internal database, and the page shows a history of who changed what. #14
+Today&#x27;s advent calendar video includes a demo of this feature at 4m26s. It looks like this:
+
+Tags: llm, datasette</a>
+            </div>
+            <!-- <p class="post-source">Simon Willison&#x27;s Weblog</p> -->
+          </details>
+      </article>
+      <article>
+          <details>
+            <summary>
+              LLM UI Smells &amp; How to Avoid Them
+              <span class="post-metadata">(3 min | 954 words)</span> 
+            </summary>
+            <div class="post-content">
+              <a target="_blank" href=https://simonwillison.net/2026/Dec/7/llm-ui-smells/>LLM UI Smells &amp; How to Avoid Them
+etc. The more you lean into tools like Claude to help with UI design the more you start to notice the tells that show up in that context as well.
+Taylor Finley collected a bunch of these in this handy Gist. There are plenty that I&#x27;ve encountered in my own experiments:
+Monospace &quot;Eyebrows&quot; &amp; Tactical Furniture - those weird little ALL CAPS sub-headings that Claude loves to put at the top of a page or section.
+Context Leakage in Copy &amp; Headers where the model can&#x27;t resist adding &quot;All files processed locally in your browser&quot; to any tool that uses &lt;input tye&#x3D;&quot;file&quot;&gt; without uploading to a server.
+&quot;Fingernail&quot; Cards &amp; Card Inception - Claude loves those cards with a colored curved border on the top!
+Performative Marketing Copy, which Taylor describes as &quot;Every screen reads like an insecure startup landing page&quot;.
+The Gist is designed to be pasted into an agent to have it run an audit pass. I tried it on one of my own projects and it spotted something I hadn&#x27;t yet stamped out.
+
+    
+Via Hacker News
+Tags: ai, generative-ai, llms, claude</a>
+            </div>
+            <!-- <p class="post-source">Simon Willison&#x27;s Weblog</p> -->
+          </details>
+      </article>
+
+      </section>
+    </li>
+    <li>
+      <time>2026-12-06</time>
+
+      <section>
+      <article>
+          <details>
+            <summary>
+              Datasette Apps - build custom HTML+JS apps against your data in Datasette (Datasette Advent Day 6)
+              <span class="post-metadata">(3 min | 821 words)</span> 
+            </summary>
+            <div class="post-content">
+              <a target="_blank" href=https://simonwillison.net/2026/Dec/6/datasette-apps/>Datasette Apps - build custom HTML+JS apps against your data in Datasette (Datasette Advent Day 6)
+In this video demo I use Datasette Apps to build a custom dashboard app against iNaturalist pelican sightings data.
+Read more about the plugin in the datasette-apps README.
+ 
+Tags: datasette, datasette-apps</a>
+            </div>
+            <!-- <p class="post-source">Simon Willison&#x27;s Weblog</p> -->
+          </details>
+      </article>
+
+      </section>
+    </li>
+    <li>
       <time>2026-12-05</time>
 
       <section>
@@ -4549,51 +4684,6 @@ Finally, I had it rewrite the prototype as a research report to match the others
 Clone simonw/research from GitHub and turn your above investigation into a research report as seen in that repository - you can give me a zip file to download that contains your new folder
 Here&#x27;s the resulting report.
 Tags: c, research, sqlite, rust, claude</a>
-            </div>
-            <!-- <p class="post-source">Simon Willison&#x27;s Weblog</p> -->
-          </details>
-      </article>
-
-      </section>
-    </li>
-    <li>
-      <time>2026-11-07</time>
-
-      <section>
-      <article>
-          <details>
-            <summary>
-              datasette #3046: Don&#x27;t serve link: rel&#x3D;next HTTP headers to Firefox for HTML pages
-              <span class="post-metadata">(3 min | 894 words)</span> 
-            </summary>
-            <div class="post-content">
-              <a target="_blank" href=https://simonwillison.net/2026/Nov/7/link-rel-next/>datasette #3046: Don&#x27;t serve link: rel&#x3D;next HTTP headers to Firefox for HTML pages
-HTTP prefetch to the next page of rows in that table.
-This was happening because Datasette pages serve an HTTP link header like this:
-link: &lt;https://latest.datasette.io/fixtures/compound_three_primary_keys?_next&#x3D;a%2Cd%2Cv&gt;; rel&#x3D;&quot;next&quot;
-This is bad. A tiny fraction of the visitors to one of those pages will click the &quot;next&quot; link, which means their browser is fetching unnecessary data and the Datasette server is having to render an entire page that then gets thrown away.
-I dug in and learned that Firefox has an issue that has been open for 24 years about this behavior...
-And one of the early comments on that issue links to my blog post from 2002 complaining about this feature. I hadn&#x27;t just forgotten that I had written about it, I had forgotten the feature entirely!
-
-
-    
-Tags: firefox, html, mozilla, datasette</a>
-            </div>
-            <!-- <p class="post-source">Simon Willison&#x27;s Weblog</p> -->
-          </details>
-      </article>
-      <article>
-          <details>
-            <summary>
-              Terry Pratchett&#x27;s Study
-              <span class="post-metadata">(3 min | 873 words)</span> 
-            </summary>
-            <div class="post-content">
-              <a target="_blank" href=https://simonwillison.net/2026/Nov/7/hn-50407316/>My comment on Terry Pratchett&#x27;s Study — Hacker News.
-Terry Pratchett once wrote about the concept of &quot;horizontal wealth&quot;. Vertical wealth is where you spend money on rich people stuff - yachts and suchlike. Horizontal wealth is where you spend more money on the things you liked before you got rich: https://chibuikeani.blogspot.com/2017/02/the-price-of-happin...
-But horizontal wealth means not letting your increased income dictate your tastes. You like books and now you have money? Buy more books! Change those catenary bookshelves for good hardwood ones! In my case, build a library extension to your office. And, of course, you buy what will be useful for that most wonderful of pursuits, blind research, which is research without direction for the sheer joy of it.
-(Original source is his book A Slip of the Keyboard - this linked blog post quotes that bit.)
-Tags: hacker-news, terry-pratchett</a>
             </div>
             <!-- <p class="post-source">Simon Willison&#x27;s Weblog</p> -->
           </details>
