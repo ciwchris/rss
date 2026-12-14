@@ -25,6 +25,317 @@
 
   <ul>
     <li>
+      <time>2026-12-13</time>
+
+      <section>
+      <article>
+          <details>
+            <summary>
+              shot-scraper video, to help agents make videos of their work (Datasette Advent Day 13)
+              <span class="post-metadata">(3 min | 925 words)</span> 
+            </summary>
+            <div class="post-content">
+              <a target="_blank" href=https://simonwillison.net/2026/Dec/13/shot-scraper-video/>shot-scraper video, to help agents make videos of their work (Datasette Advent Day 13)
+shot-scraper video command to my shot-scraper CLI tool for taking screenshots and interacting with web pages from the terminal.
+shot-scraper video uses a YAML format to describe a sequence of actions to be taken against a website while recording a video. The format is designed to be easy for agents to write, after first reading the shot-scraper video --help output to learn the syntax.
+ 
+Tags: youtube, shot-scraper, coding-agents</a>
+            </div>
+            <!-- <p class="post-source">Simon Willison&#x27;s Weblog</p> -->
+          </details>
+      </article>
+      <article>
+          <details>
+            <summary>
+              GPT-6.3 Astra is a beast at video creation and 3D modeling
+              <span class="post-metadata">(7 min | 2090 words)</span> 
+            </summary>
+            <div class="post-content">
+              <a target="_blank" href=https://simonwillison.net/2026/Dec/13/astra-is-a-beast/>It&#x27;s only been generally available for about 48 hours, but it&#x27;s quickly becoming apparent that one of the most impressive capabilities of OpenAI&#x27;s new GPT-6.3 Astra is its talent for 2D and 3D animation and modeling.
+
+I&#x27;ll share some of my own experiments and dig into how it achieved these results.
+
+2D animated AI mega-slop
+
+Matthew Berman shared his result for the prompt &quot;Make the most AI-slop video you possibly can&quot;. I couldn&#x27;t resist trying that exact prompt myself.
+
+I ran it using the ChatGPT iOS app, in a fresh &quot;Work&quot; session using GPT-6.3 Astra Ultra. Here&#x27;s the resulting abomination:
+
+
+  
+
+Astra evidently has a masterful understanding of the slop aesthetic. From the reasoning trace:
+
+
+The kitten got zero likes on his birthday and cried hard enough to flood Dubai. I’ve got the opening shots, and I’m bringing in a pelican on a bicycle for the rescue.
+
+
+OpenAI retired their video generation model, Sora, earlier this year. So how did Astra create this animated video?
+
+Unsurprisingly, the answer is code, combined with their static image generation model.
+
+Astra started out by using the image_gen tool to create several reference images. Annoyingly, that tool doesn&#x27;t expose the exact version of the underlying image model, but I expect it&#x27;s ChatGPT Images 2.6, which was released on November 4th.
+
+Here&#x27;s one of those reference images:
+
+
+
+I extracted the prompts it sent to the image generator into this markdown file. Some highlights:
+
+
+Almost offensively sentimental hyper-real CGI, detailed, over-saturated orange and teal, blown-out golden rim lights, huge round wet glassy innocent eyes with multiple specular highlights. Pure kitsch, unreal engine maximalism, award winning viral social media slop. [...]
+
+Rescuer is an anthropomorphic white pelican with a long orange gular pouch and beak on a professional bodybuilder&#x27;s spectacularly jacked physique with white feathers, wearing a bright red tank top and gold chain. Comically muscular, extremely heroic.
+
+
+Why a pelican on a bicycle? For a moment I thought it might have learned about my benchmark from the model weights, but it turned out the ChatGPT memory feature had injected notes about pelicans on bicycles (and an alarmingly long list of other pieces of personal context) invisibly into the conversation without me asking it to. I continue to dislike this feature.
+
+When I asked why it had picked a pelican, it said:
+
+
+It was a deliberate Easter egg for you. I know from previous conversations that a pelican riding a bicycle is your signature AI image-generation benchmark.
+
+Making him a ridiculously muscular single father of 47 who cycles across a flooded Dubai seemed like the natural evolution of that benchmark.
+
+
+Astra has a dry sense of humor which I am rather enjoying.
+
+But let&#x27;s talk about the code
+
+In Astra&#x27;s own words:
+
+
+I generated six images, then wrote a custom animation engine in C++ specifically for this 30-second video.
+
+
+Astra is the first model I&#x27;ve used which seems keen to use C++!
+
+I had it provide me a zip file with all of the build scripts, which I&#x27;ve pushed to this GitHub repository.  It used 1,635 lines of C++, 660 of Python, and 158 of JavaScript.
+
+There are some neat tricks in there.
+
+The video is crafted from six generated images (0, 1, 2, 3, 4, 5), each of which is a triptych (the model&#x27;s own term) of three panels, as seen above.
+
+The C++ code then animates them. tears.h is a fluid simulation engine for the tears (there are a lot of tears in this video). money.h generates rotating coins and fluttering bank notes entirely in code. cycling.h extracts and then deforms the leg parts of a pelican image to make it appear like it&#x27;s cycling.
+
+When I asked how it worked, Astra built me this explainer video showing how each of the animated scenes is constructed:
+
+
+
+  
+
+
+The audio narration was created using CMU&#x27;s Flite speech synthesis engine, driven by Python ctypes in speech.py.
+
+The musical score is composed using Python, with FluidSynth (again via ctypes) and the TimGM6mb.sf2  sound font providing the instruments.
+
+The captions are rendered by this type.js Node script, using OpenSans-ExtraBold.ttf and NotoColorEmoji.ttf. Here&#x27;s the list of captions:
+
+
+const captions&#x3D;[
+ [0,0,925,&#x27;THIS KITTEN&#x27;,&#x27;🥺&#x27;],[0,2,1010,&#x27;GOT 0 LIKES&#x27;,&#x27;💔&#x27;,&#x27;red&#x27;],[0,5,1005,&#x27;ON HIS BIRTHDAY&#x27;,&#x27;😭&#x27;],
+ [1,0,915,&#x27;HE CRIED&#x27;,&#x27;😭&#x27;,&#x27;blue&#x27;],[1,2,919,&#x27;SO HARD...&#x27;,&#x27;😭&#x27;],
+ [2,0,928,&#x27;HIS TEARS&#x27;,&#x27;💦&#x27;,&#x27;blue&#x27;],[2,2,929,&#x27;FLOODED&#x27;,null],[2,3,932,&#x27;DUBAI&#x27;,&#x27;😱&#x27;,&#x27;red&#x27;],
+ [3,0,982,&#x27;THE RICH&#x27;,&#x27;💸&#x27;,&#x27;green&#x27;],[3,2,982,&#x27;ESCAPED&#x27;,null],[3,3,982,&#x27;ON PRIVATE&#x27;,null],[3,5,982,&#x27;BANANAS&#x27;,&#x27;🍌&#x27;],
+ [4,0,853,&#x27;BUT THIS&#x27;,null],[4,2,855,&#x27;PELICAN&#x27;,&#x27;😳&#x27;],[4,3,941,&#x27;A SINGLE DAD&#x27;,null],[4,6,932,&#x27;OF 47&#x27;,&#x27;🤯&#x27;],
+ [5,0,939,&#x27;PEDALED&#x27;,null],[5,1,956,&#x27;6,000 MILES&#x27;,&#x27;🔥&#x27;,&#x27;green&#x27;,[1,3]],[5,4,937,&#x27;THROUGH THE TEARS&#x27;,&#x27;💦&#x27;,&#x27;blue&#x27;],
+ [6,0,973,&#x27;JUST TO&#x27;,null],[6,2,974,&#x27;GIVE HIM...&#x27;,null],[7,0,99,&#x27;ONE LIKE&#x27;,&#x27;❤️&#x27;],
+ [8,0,922,&#x27;20 YEARS LATER&#x27;,null],[9,0,886,&#x27;THAT KITTEN&#x27;,null],[9,2,900,&#x27;BECAME...&#x27;,&#x27;👑&#x27;],
+ [10,0,1081,&#x27;THE CEO&#x27;,&#x27;💰&#x27;,&#x27;green&#x27;],[10,4,1081,&#x27;OF WATER&#x27;,&#x27;💧&#x27;,&#x27;blue&#x27;],
+ [11,0,913,&#x27;EVERY TIME&#x27;,null],[11,2,913,&#x27;YOU SCROLL&#x27;,&#x27;📱&#x27;],[12,0,945,&#x27;HE FIRES&#x27;,&#x27;🔥&#x27;,&#x27;red&#x27;],[12,2,949,&#x27;A DOLPHIN&#x27;,&#x27;💔&#x27;],
+ [13,0,840,&#x27;TYPE “AMEN”&#x27;,&#x27;🙏&#x27;,&#x27;green&#x27;],[13,2,880,&#x27;TO SAVE GARY&#x27;,&#x27;😭&#x27;]
+];
+
+There are a lot of component parts to all of this!
+
+I used &quot;Ultra&quot; mode for the video, and most of my experiments so far with GPT-6.3 Astra - both in ChatGPT Work and in Codex - have used Ultra mode. I&#x27;m on the $200/month OpenAI plan and I am finding that the 3x usage allowance for 6.3 compared to 6.2 means defaulting to Ultra is still staying well within my credit budget.
+
+Game projects come with a clear aesthetic
+
+I decided to let it loose on my Battle Drones RTS project, which was mainly assembled by Claude Opus 5.5. I fired up Codex and said:
+
+
+In ~/dev/battledrones start your own worktree branch and be ambitious and wildly creative in improving this game - make it much more fun and give the graphics a significant upgrade too
+
+
+I haven&#x27;t merged the branch into main yet, but you can see what it came up with on the PR or  via this Cloudflare Pages preview.
+
+It&#x27;s definitely got more of a sense of &quot;fun&quot; now - it added a weird Afterglow &quot;arcade mode&quot; where you control an individual Goliath, and applied a number of different graphical upgrades - my favorite is the new tire tracks left by the tanks.
+
+It also redesigned the launch screen to look like this:
+
+
+
+Then David Cramer shared this image of his game project, also by Astra, saying &quot;I&#x27;ve seen a half dozen that look like this today&quot;:
+
+
+
+It turns out Astra has a very obvious preferred aesthetic for game projects, which really stands out once you&#x27;ve seen a few examples.
+
+Does it Blend?
+
+I love trying these models with Blender, so I fired up a fresh Codex session and prompted:
+
+
+You have Blender on this machine. Use it to create a short extremely realistic 3D video of a kakapo parrot - research online for reference images first
+
+
+I was impressed by the initial frame - really great feathers! - but when I clicked &quot;play&quot;, the face started moving in a way that didn&#x27;t seem to connect with the body.
+
+
+
+  
+
+
+I opened up the Blender file it had created (130MB! presumably because of all those feathers) and found that it had only bothered with the areas of the bird that would be in the shot:
+
+
+
+I expect I could get a better result if I encouraged Astra to find some videos of Kākāpō and use its video analysis abilities for extra inspiration.
+
+And some stuff other people have built
+
+Twitter is flooded with impressive GPT-6.3 Astra 3D projects right now. Here are a few that caught my eye, imported (by Astra driving a browser in Codex) from my Twitter bookmarks:
+
+
+
+  
+
+    
+  
+
+  
+    
+A 184-acre garden with 38,219 trees in Three.js
+
+    
+Victor E. Nunez (@victornunez) · December 13, 2026
+
+  
+
+
+
+  
+
+    
+  
+
+  
+    
+San Francisco’s Sutro Baths recreated in Blender
+
+    
+Sharif Shameem (@sharifshameem) · December 11, 2026
+
+  
+
+
+
+  
+
+    
+  
+
+  
+    
+An abandoned swimming pool you can explore in your browser
+
+    
+Thomas Ricouard (@Dimillian) · December 12, 2026
+
+  
+
+
+
+  
+
+    
+  
+
+  
+    
+An infinite city of neo-Gothic towers in a stormy ocean
+
+    
+Ethan Mollick (@emollick) · December 11, 2026
+
+  
+
+
+
+  
+
+    
+  
+
+  
+    
+A time-lapse of the Sagrada Família’s 144-year construction
+
+    
+krish (@krishnerkar) · December 12, 2026
+
+  
+
+
+
+  
+
+    
+  
+
+  
+    
+From five bouncing balls to a 3D neon maze
+
+    
+Riley Goodside (@goodside) · December 12, 2026
+
+  
+
+
+
+  
+
+    
+  
+
+  
+    
+A voice-controlled version of Daft Punk’s “Around the World”
+
+    
+Matt Webb (@genmon) · December 13, 2026
+
+  
+
+
+
+  
+
+    
+  
+
+  
+    
+A cat knocking a glass of water off a table
+
+    
+Gabriel Chua (@gabrielchua) · December 11, 2026
+
+  
+
+    
+        
+Tags: 3d, ai, openai, generative-ai, llms, blender, slop, gpt</a>
+            </div>
+            <!-- <p class="post-source">Simon Willison&#x27;s Weblog</p> -->
+          </details>
+      </article>
+
+      </section>
+    </li>
+    <li>
       <time>2026-12-12</time>
 
       <section>
@@ -4343,83 +4654,6 @@ Since it works with Datasette Lite, the live demo in the README now links to thi
 Tags: datasette, visualisation, datasette-lite</a>
             </div>
             <!-- <p class="post-source">Simon Willison&#x27;s Weblog</p> -->
-          </details>
-      </article>
-
-      </section>
-    </li>
-    <li>
-      <time>2026-11-13</time>
-
-      <section>
-      <article>
-          <details>
-            <summary>
-              datasette-cluster-map 0.19
-              <span class="post-metadata">(3 min | 811 words)</span> 
-            </summary>
-            <div class="post-content">
-              <a target="_blank" href=https://simonwillison.net/2026/Nov/13/datasette-cluster-map/>Release: datasette-cluster-map 0.19
-One of the oldest Datasette plugins, and still one of my favorites. It now works with Datasette 1.0a42, and depends on the new datasette-leaflet to ensure OpenStreetMap tiles are requested with a referrer header.
-Here&#x27;s a map of power plants owned by California&#x27;s PG&amp;E, also demonstrating Datasette&#x27;s recently redesigned facets:
-
-Tags: datasette, geospatial, openstreetmap</a>
-            </div>
-            <!-- <p class="post-source">Simon Willison&#x27;s Weblog</p> -->
-          </details>
-      </article>
-      <article>
-          <details>
-            <summary>
-              datasette-leaflet 0.3
-              <span class="post-metadata">(3 min | 835 words)</span> 
-            </summary>
-            <div class="post-content">
-              <a target="_blank" href=https://simonwillison.net/2026/Nov/13/datasette-leaflet/>Release: datasette-leaflet 0.3
-OpenStreetMap have a very reasonable policy that hits to their hosted tile server should send a referrer header. Datasette table pages used the Referrer-Policy: no-referrer HTTP header, causing plugins that loaded tiles from OpenStreetMap to violate that policy.
-datasette-leaflet is the plugin that loads a bundled Leaflet so other Datasette plugins can depend on it. It now sets the referrer policy on the tile requests themselves to strict-origin-when-cross-origin, passing the host but not the full path to the page.
-Tags: leaflet, datasette, openstreetmap</a>
-            </div>
-            <!-- <p class="post-source">Simon Willison&#x27;s Weblog</p> -->
-          </details>
-      </article>
-      <article>
-          <details>
-            <summary>
-              Upcoming deprecation of selected GitHub Copilot models in December
-              <span class="post-metadata">(7 min | 2000 words)</span> 
-            </summary>
-            <div class="post-content">
-              <a target="_blank" href=https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december>We will deprecate the following models across all GitHub Copilot experiences (including Copilot Chat, inline edits, ask and agent modes, and code completions) on December 14, 2026: Model Deprecation date…
-The post Upcoming deprecation of selected GitHub Copilot models in December appeared first on The GitHub Blog.</a>
-            </div>
-            <!-- <p class="post-source">GitHub Changelog</p> -->
-          </details>
-      </article>
-      <article>
-          <details>
-            <summary>
-              GitHub Enterprise Server support in the GitHub Copilot app
-              <span class="post-metadata">(4 min | 1321 words)</span> 
-            </summary>
-            <div class="post-content">
-              <a target="_blank" href=https://github.blog/changelog/2026-11-13-github-enterprise-server-support-in-the-github-copilot-app>You can now bring your work on GitHub Enterprise Server (GHES) into the GitHub Copilot app. Add your GHES account to work with remote repositories, issues, and pull requests. This…
-The post GitHub Enterprise Server support in the GitHub Copilot app appeared first on The GitHub Blog.</a>
-            </div>
-            <!-- <p class="post-source">GitHub Changelog</p> -->
-          </details>
-      </article>
-      <article>
-          <details>
-            <summary>
-              Gemini 4 Hydrogen in GitHub Copilot
-              <span class="post-metadata">(7 min | 2024 words)</span> 
-            </summary>
-            <div class="post-content">
-              <a target="_blank" href=https://github.blog/changelog/2026-11-13-gemini-4-hydrogen-in-github-copilot>Gemini 4 Hydrogen, Google’s latest Flash model, is now generally available in GitHub Copilot. It is designed for fast, efficient agentic coding, tool use, and multistep workflows, with improved instruction…
-The post Gemini 4 Hydrogen in GitHub Copilot appeared first on The GitHub Blog.</a>
-            </div>
-            <!-- <p class="post-source">GitHub Changelog</p> -->
           </details>
       </article>
 
