@@ -2,10 +2,59 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://rss.christopherlopes.com/index.html</id>
     <title>RSS following feeds | Christopher Lopes</title>
-    <updated>2026-12-22T20:04:59.368Z</updated>
+    <updated>2026-12-23T00:52:06.911Z</updated>
     <generator>osmosfeed 1.15.1</generator>
     <link rel="alternate" href="https://rss.christopherlopes.com/index.html"/>
     <link rel="self" href="https://rss.christopherlopes.com/feed.atom"/>
+    <entry>
+        <title type="html"><![CDATA[datasette-export-database 0.3a3]]></title>
+        <id>https://simonwillison.net/2026/Dec/22/datasette-export-database/</id>
+        <link href="https://simonwillison.net/2026/Dec/22/datasette-export-database/"/>
+        <updated>2026-12-22T23:57:20.000Z</updated>
+        <summary type="html"><![CDATA[<p><strong>Release:</strong> <a href="https://github.com/datasette/datasette-export-database/releases/tag/0.3a3">datasette-export-database 0.3a3</a></p>
+        <blockquote>
+<ul>
+<li>Fixed a bug where exporting a database with a malicious filename could trigger code execution. <a href="https://github.com/datasette/datasette-export-database/issues/8">#8</a></li>
+</ul>
+</blockquote>
+<p>Spotted by Claude Opus 5.6 while I was integrating this plugin into another project.</p>]]></summary>
+        <author>
+            <name>Simon Willison's Weblog</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[llm-anthropic 0.32]]></title>
+        <id>https://simonwillison.net/2026/Dec/22/llm-anthropic/</id>
+        <link href="https://simonwillison.net/2026/Dec/22/llm-anthropic/"/>
+        <updated>2026-12-22T23:53:09.000Z</updated>
+        <summary type="html"><![CDATA[<p><strong>Release:</strong> <a href="https://github.com/simonw/llm-anthropic/releases/tag/0.32">llm-anthropic 0.32</a></p>
+        <blockquote>
+<ul>
+<li>Added models <code>claude-opus-5.6</code> and <code>claude-sonnet-5.6</code> <a href="https://github.com/simonw/llm-anthropic/issue/110">#110</a></li>
+</ul>
+</blockquote>
+    
+    
+        <p>Tags: <a href="https://simonwillison.net/tags/llm">llm</a>, <a href="https://simonwillison.net/tags/anthropic">anthropic</a>, <a href="https://simonwillison.net/tags/claude">claude</a></p>]]></summary>
+        <author>
+            <name>Simon Willison's Weblog</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[asgi-gzip 0.4]]></title>
+        <id>https://simonwillison.net/2026/Dec/22/asgi-gzip/</id>
+        <link href="https://simonwillison.net/2026/Dec/22/asgi-gzip/"/>
+        <updated>2026-12-22T23:49:26.000Z</updated>
+        <summary type="html"><![CDATA[<p><strong>Release:</strong> <a href="https://github.com/simonw/asgi-gzip/releases/tag/0.4">asgi-gzip 0.4</a></p>
+        <p>My <a href="https://github.com/simonw/asgi-gzip">asgi-gzip</a> library imitates gzip compression support from Starlette using <a href="https://simonwillison.net/2022/Apr/28/issue-on-changes/">a scraping technique</a> to alert me to changes in that library.</p>
+<p>This release catches up to <a href="https://github.com/simonw/asgi-gzip/issues/9">Starlette's most recent implementation</a>, including running compression tasks for large responses in a thread (except for in Pyodide, since that platform doesn't support additional threads).</p>
+    
+    
+        <p>Tags: <a href="https://simonwillison.net/tags/starlette">starlette</a>, <a href="https://simonwillison.net/tags/gzip">gzip</a>, <a href="https://simonwillison.net/tags/asgi">asgi</a>, <a href="https://simonwillison.net/tags/pyodide">pyodide</a></p>]]></summary>
+        <author>
+            <name>Simon Willison's Weblog</name>
+        </author>
+    </entry>
     <entry>
         <title type="html"><![CDATA[The new ChatGPT for Financial Services gets smarter with GPT-6.3 Astra]]></title>
         <id>https://openai.com/index/chatgpt-financial-services-updates</id>
@@ -263,6 +312,24 @@ The post Code scanning webhook for completed SARIF uploads appeared first on The
         <summary type="html"><![CDATA[OpenAI used GPT-Ada to build two games in two weeks. We adapted CRITTERZ with the filmmakers and built Bite Size Town from scratch.]]></summary>
         <author>
             <name>OpenAI News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Fetching and streaming user-provided URLs with safehttpx]]></title>
+        <id>https://simonwillison.net/2026/Dec/21/safehttpx-evaluation/</id>
+        <link href="https://simonwillison.net/2026/Dec/21/safehttpx-evaluation/"/>
+        <updated>2026-12-21T04:55:00.000Z</updated>
+        <summary type="html"><![CDATA[<p><strong>Research:</strong> <a href="https://github.com/simonw/research/tree/main/safehttpx-evaluation#readme">Fetching and streaming user-provided URLs with safehttpx</a></p>
+        <p>Making user-initiated HTTP requests from inside a web application is a surprisingly gnarly problem.</p>
+<p>You need to consider attacks like <a href="https://en.wikipedia.org/wiki/Server-side_request_forgery">Server-side request forgery</a>, where an attacker uses your server to proxy access to something they could not otherwise access, such as the AWS EC2 <code>http://169.254.169.254/latest/meta-data/</code> endpoint.</p>
+<p>You need protection against maliciously large responses, or tarpit URLs that tie up your client by trickling back content at a deliberately slow speed.</p>
+<p>You need to watch out for <a href="https://en.wikipedia.org/wiki/DNS_rebinding">DNS rebinding attacks</a>, where you resolve DNS from an attacker's server which then switches the response to something malicious in between your initial check and your final response.</p>
+<p>I went looking for a Python library for this and found <a href="https://github.com/gradio-app/safehttpx">safehttpx</a>, recently reworked on top of <a href="https://github.com/pydantic/httpx2">httpx2</a> by Gradio. Here's a research report where I had Codex + GPT-6.3 Astra evaluate the library for me.</p>
+    
+    
+        <p>Tags: <a href="https://simonwillison.net/tags/sandboxing">sandboxing</a>, <a href="https://simonwillison.net/tags/python">python</a>, <a href="https://simonwillison.net/tags/httpx">httpx</a></p>]]></summary>
+        <author>
+            <name>Simon Willison's Weblog</name>
         </author>
     </entry>
     <entry>
@@ -3967,17 +4034,6 @@ The post Secret scanning reduces false positives for Slack appeared first on The
         <updated>2026-11-23T15:28:36.000Z</updated>
         <summary type="html"><![CDATA[The GitHub Code Quality upload-code-coverage action now checks that your coverage report is in Cobertura XML format. If it isn’t in a supported format, the upload step fails and the…
 The post Code coverage uploads now flag invalid report formats appeared first on The GitHub Blog.]]></summary>
-        <author>
-            <name>Allison</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Usage reports will include a user ID column starting December 1]]></title>
-        <id>https://github.blog/changelog/2026-11-23-usage-reports-will-include-a-user-id-column-starting-december-1</id>
-        <link href="https://github.blog/changelog/2026-11-23-usage-reports-will-include-a-user-id-column-starting-december-1"/>
-        <updated>2026-11-23T10:29:36.000Z</updated>
-        <summary type="html"><![CDATA[Starting December 1, 2026, usage reports that include a username column will also include a user_id column next to it. Every column after username will move one position to the…
-The post Usage reports will include a user ID column starting December 1 appeared first on The GitHub Blog.]]></summary>
         <author>
             <name>Allison</name>
         </author>
